@@ -1,0 +1,10 @@
+# Canonical host: send www to the apex.
+# (Netlify also enforces whichever domain you set as "primary" — keep badrina.com primary.)
+https://www.badrina.com/*   https://badrina.com/:splat   301!
+
+# Legacy paths from the old Squarespace site, so old inbound links don't 404.
+/media      /about        301
+/contact    /#subscribe   301
+
+# Friendly shortcut to the executive one-pager.
+/one-pager  /assets/eddy-badrina-executive-bio.pdf   301

@@ -1,0 +1,10 @@
+# Netlify build configuration for badrina.com
+# The build fetches the latest Substack posts and injects them into the
+# "Recent writing" section, then publishes the generated dist/ folder.
+
+[build]
+  command = "node scripts/build.mjs"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"

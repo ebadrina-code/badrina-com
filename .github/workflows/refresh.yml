@@ -1,0 +1,25 @@
+name: Refresh site from Substack
+
+# Triggers a fresh Netlify build on a schedule so newly published Substack posts
+# appear in the "Recent writing" section without any code change or manual deploy.
+# Also runnable on demand from the Actions tab (workflow_dispatch).
+
+on:
+  schedule:
+    - cron: "0 13 * * *" # daily at 13:00 UTC (~8am Central)
+  workflow_dispatch:
+
+jobs:
+  trigger-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Netlify deploy
+        run: |
+          if [ -z "${NETLIFY_BUILD_HOOK}" ]; then
+            echo "Missing NETLIFY_BUILD_HOOK secret — add it in repo Settings → Secrets → Actions." >&2
+            exit 1
+          fi
+          curl -fsSL -X POST -d '{}' "${NETLIFY_BUILD_HOOK}"
+          echo "Netlify build triggered."
+        env:
+          NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}

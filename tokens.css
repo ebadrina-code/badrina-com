@@ -1,0 +1,59 @@
+/* Hallmark · tokens · theme: Newsprint
+ * paper-band: light (L 96%) · display-style: roman-serif · accent-hue: warm (oxblood ~32°)
+ * Portable design tokens for the badrina.com redesign. Reference by name only.
+ */
+
+:root {
+  /* ---- Color (OKLCH) ---- */
+  --color-paper:        oklch(96.2% 0.012 85);   /* warm off-white page */
+  --color-paper-2:      oklch(98.0% 0.010 85);   /* raised card / band  */
+  --color-paper-3:      oklch(93.0% 0.016 82);   /* hover wash          */
+  --color-ink:          oklch(24% 0.015 55);     /* primary text        */
+  --color-ink-soft:     oklch(44% 0.020 55);     /* secondary text      */
+  --color-ink-mute:     oklch(57% 0.018 60);     /* meta / dates        */
+  --color-rule:         oklch(86% 0.018 80);     /* hairlines           */
+  --color-accent:       #782C17;                 /* brand deep red (main accent) */
+  --color-accent-hover: #8D3A23;                 /* lighter brick for hover      */
+  --color-accent-wash:  oklch(94% 0.030 35);     /* light red tint               */
+  --color-focus:        #782C17;
+  --color-on-accent:    oklch(97% 0.012 85);
+  --color-navy:         #1C1F39;                 /* brand navy (complementary)   */
+  --color-orange:       #F68723;                 /* brand orange (use sparingly) */
+
+  /* ---- Type ---- */
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans:    "Inter", system-ui, -apple-system, sans-serif;
+
+  --text-meta:    0.8125rem;   /* 13px */
+  --text-sm:      0.9375rem;   /* 15px */
+  --text-base:    1.0625rem;   /* 17px */
+  --text-lg:      1.1875rem;   /* 19px */
+  --text-xl:      1.5rem;      /* 24px */
+  --text-2xl:     2rem;        /* 32px */
+  --text-display: clamp(2.4rem, 6vw, 3.75rem);
+
+  /* ---- Space (4pt scale) ---- */
+  --space-2xs: 0.25rem;
+  --space-xs:  0.5rem;
+  --space-sm:  0.75rem;
+  --space-md:  1rem;
+  --space-lg:  1.5rem;
+  --space-xl:  2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  /* ---- Lines & radii ---- */
+  --rule-hair: 0.5px solid var(--color-rule);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+
+  /* ---- Motion ---- */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --ease-out:    cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in:     cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* ---- Layout ---- */
+  --measure: 64rem;
+}
