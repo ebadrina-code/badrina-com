@@ -437,3 +437,26 @@ a { color: inherit; }
   }
   .entry:hover .entry__arrow { transform: none; }
 }
+
+/* ---------- Long-form story page (/s/rice-trees-and-people) ---------- */
+.bio { margin-top: var(--space-xl); }
+.bio h2 {
+  font-size: var(--text-xl);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin: var(--space-2xl) 0 var(--space-md);
+}
+.bio sup { line-height: 0; font-size: 0.7em; }
+.bio sup a { color: var(--color-accent); text-decoration: none; }
+.bio hr { border: 0; border-top: var(--rule-hair); margin: var(--space-xl) 0; }
+.bio .bio__sources { font-size: var(--text-sm); color: var(--color-ink-soft); }
+.bio .footnote {
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  color: var(--color-ink-soft);
+}
+.bio .footnote hr { margin-top: var(--space-xl); }
+.bio .footnote ol { padding-left: 1.4em; }
+.bio .footnote li { margin-bottom: var(--space-xs); overflow-wrap: anywhere; }
+.bio .footnote p { font-size: inherit; color: inherit; margin: 0; display: inline; line-height: 1.5; }
+.bio .footnote a { color: var(--color-ink-soft); }
