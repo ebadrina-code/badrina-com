@@ -8,3 +8,14 @@
 
 [build.environment]
   NODE_VERSION = "20"
+
+# Family pages: unlisted. Keep them out of search engines even if someone links to them.
+[[headers]]
+  for = "/s/family-tree*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/s/rice-trees-and-people*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
