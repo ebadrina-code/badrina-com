@@ -11,6 +11,7 @@ about.html            Executive background + bio
 404.html              Not-found page
 s/sabbatical-resource.html   /s/sabbatical-resource landing page
 s/rice-trees-and-people.html  /s/rice-trees-and-people family biography (unlisted, noindex)
+s/family-tree.html           /s/family-tree interactive family tree (unlisted, noindex)
 styles.css, tokens.css       Design system (Newsprint theme + brand palette)
 favicon.svg           Brand "eb" bug
 assets/               Headshot, PDFs, brand logo/bug SVGs
