@@ -13,10 +13,11 @@ const OUT = 'dist';
 const FEED = 'https://ebadrina.substack.com/feed';
 const COUNT = 3;
 const STATIC = [
-  'index.html', 'about.html', '404.html',
+  'index.html', 'about.html', '404.html', 'resources.html',
   'styles.css', 'tokens.css', 'favicon.svg', '_redirects',
   'assets', 's',
 ];
+const MANIFEST = 'resources.json';
 
 // ---- helpers ----
 const decode = (s) => s
@@ -99,6 +100,65 @@ if (entriesHtml) {
   } else {
     console.warn('[build] WRITING markers not found in index.html — left unchanged.');
   }
+}
+
+// ---- 4. resources hub + cross-promo (driven by resources.json) ----
+// Renders one list entry linking to a resource's /s/<slug> landing page.
+const renderResource = (r) => `          <li>
+            <a class="entry" href="/s/${r.slug}">
+              <span>
+                <span class="entry__date">PDF guide</span>
+                <h2 class="entry__title">${esc(r.title)}</h2>${r.dek ? `\n                <p class="entry__dek">${esc(r.dek)}</p>` : ''}
+              </span>
+              <span class="entry__arrow" aria-hidden="true">&rarr;</span>
+            </a>
+          </li>`;
+
+try {
+  if (!existsSync(MANIFEST)) throw new Error(`${MANIFEST} not found`);
+  const all = JSON.parse(await readFile(MANIFEST, 'utf8'));
+  const listed = all.filter((r) => r && r.listed && r.slug && r.title);
+
+  // 4a. Hub page: list every listed resource.
+  const hubPath = `${OUT}/resources.html`;
+  if (existsSync(hubPath)) {
+    let hub = await readFile(hubPath, 'utf8');
+    const re = /<!-- RESOURCES:START[\s\S]*?<!-- RESOURCES:END -->/;
+    if (re.test(hub)) {
+      const rows = listed.map(renderResource).join('\n');
+      hub = hub.replace(re, `<!-- RESOURCES:START (auto-generated from resources.json) -->\n${rows}\n          <!-- RESOURCES:END -->`);
+      await writeFile(hubPath, hub);
+      console.log(`[build] Resources hub: listed ${listed.length} resource(s).`);
+    } else {
+      console.warn('[build] RESOURCES markers not found in resources.html — left unchanged.');
+    }
+  }
+
+  // 4b. Cross-promo: on each listed resource page, show the OTHER listed resources.
+  for (const r of listed) {
+    const pagePath = `${OUT}/s/${r.slug}.html`;
+    if (!existsSync(pagePath)) continue;
+    let page = await readFile(pagePath, 'utf8');
+    const re = /<!-- MORE-SECTION:START[\s\S]*?<!-- MORE-SECTION:END -->/;
+    if (!re.test(page)) continue;
+    const others = listed.filter((o) => o.slug !== r.slug);
+    const section = others.length === 0 ? '' : `
+    <section class="section">
+      <div class="wrap">
+        <p class="section__label">More free resources</p>
+        <ul class="index">
+${others.map(renderResource).join('\n')}
+        </ul>
+        <a class="index__more" href="/resources">All resources &rarr;</a>
+      </div>
+    </section>`;
+    page = page.replace(re, `<!-- MORE-SECTION:START (auto-generated from resources.json) -->${section}
+    <!-- MORE-SECTION:END -->`);
+    await writeFile(pagePath, page);
+  }
+  console.log('[build] Cross-promo injected on resource pages.');
+} catch (e) {
+  console.warn(`[build] Resources generation skipped: ${e.message}`);
 }
 
 console.log('[build] done.');

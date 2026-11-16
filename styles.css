@@ -416,6 +416,10 @@ a { color: inherit; }
 /* ---------- Mobile ---------- */
 @media (max-width: 540px) {
   .nav__links { gap: 0.75rem; }
+  /* On phones, hide the in-page section links (Background, Writing — the first two
+     nav links) so the bar fits; keep Resources (a distinct page) and Subscribe. */
+  .nav__links a.nav__link:nth-of-type(1),
+  .nav__links a.nav__link:nth-of-type(2) { display: none; }
   .entry { grid-template-columns: minmax(0, 1fr); }
   .entry__arrow { display: none; }
   .facts { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
