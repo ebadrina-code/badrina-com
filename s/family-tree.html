@@ -40,11 +40,26 @@ h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1.05; margin: 0; font-w
 .lede { color: var(--ink-soft); max-width: 62ch; margin: 14px 0 0; font-size: 18px; }
 .stats { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 18px; font-family: var(--sans); font-size: 13px; color: var(--ink-soft); }
 .stats b { color: var(--ink); font-weight: 600; }
-.backlink { font-family: var(--sans); font-size: 14px; margin: 16px 0 0; }
+.backlink { font-family: var(--sans); font-size: 14px; white-space: nowrap; }
 .backlink a { color: var(--accent); text-decoration: none; border-bottom: 1px solid currentColor; }
 section { padding: 36px 0; border-bottom: 0.5px solid var(--rule); }
 h2 { font-size: 1.6rem; font-weight: 500; margin: 0 0 6px; }
 .sub { font-family: var(--sans); font-size: 13.5px; color: var(--ink-soft); margin: 0 0 20px; max-width: 75ch; }
+
+/* ---------- Views ---------- */
+header.top { padding: 32px 0 0; border-bottom: 0; }
+.lede { font-size: 17px; margin-top: 10px; }
+.finder { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 18px; }
+.finder input { font-family: var(--sans); font-size: 16px; min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--ink-mute); background: var(--card); color: var(--ink); min-width: 0; flex: 1 1 260px; max-width: 460px; }
+.views { display: flex; gap: 4px; margin-top: 18px; border-bottom: 1px solid var(--rule); }
+.view { font-family: var(--sans); font-size: 15px; font-weight: 500; min-height: 46px; padding: 0 16px; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: var(--ink-soft); cursor: pointer; white-space: nowrap; }
+.view[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.view:hover { color: var(--ink); }
+.view:focus-visible, .tab:focus-visible, .btn:focus-visible, .finder input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.panel { padding-top: 20px; }
+.panel[hidden] { display: none; }
+.hits button { font: inherit; color: var(--accent); background: none; border: 0; border-bottom: 1px solid currentColor; padding: 2px 0; margin: 0 0 0 8px; cursor: pointer; }
+@media (max-width: 520px) { .view { flex: 1 1 auto; padding: 0 6px; font-size: 14.5px; } .fan-tools .tab { padding: 7px 11px; font-size: 13px; } }
 
 /* ---------- Fan chart ---------- */
 .fan { color-scheme: light dark;
@@ -128,7 +143,7 @@ h2 { font-size: 1.6rem; font-weight: 500; margin: 0 0 6px; }
 .direct > .row { background: var(--accent-soft); }
 li.collapsed > ul { display: none; }
 mark { background: #f3d77a; color: #2a2520; border-radius: 2px; padding: 0 1px; }
-li.dim > .row { opacity: .35; }
+li.dim, .searching .sub, .searching .tools, .searching .branch-meta { display: none; }
 
 /* ---------- Notes ---------- */
 .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px 32px; font-family: var(--sans); font-size: 14px; color: var(--ink-soft); }
@@ -146,20 +161,26 @@ footer { padding: 28px 0 48px; font-family: var(--sans); font-size: 12.5px; colo
   <div class="wrap">
     <p class="eyebrow">Family history</p>
     <h1>The Badrina family tree</h1>
-    <p class="lede">Rory, Cole, and Sophie's ancestors, back as far as the records go, and every branch of the families they descend from: Robles and Badrina from Himamaylan, Negros; Parreño and Somosierra from Iloilo; and Rachel's Hammond line from Georgia.</p>
-    <div class="stats" id="stats"></div>
-    <p class="backlink"><a href="/s/rice-trees-and-people">Read the story of Eddy and Noemi Badrina: Rice, trees, and people &rarr;</a></p>
+    <p class="lede">Rory, Cole, and Sophie's ancestors, and every family they descend from. <span class="backlink"><a href="/s/rice-trees-and-people">Read Eddy and Noemi's story &rarr;</a></span></p>
+    <div class="finder">
+      <input type="search" id="q" placeholder="Find a name, e.g. Lola Pet" aria-label="Find a name in every family" />
+      <span class="hits" id="hits" aria-live="polite"></span>
+    </div>
+    <div class="views" role="tablist" aria-label="Ways to see the tree">
+      <button class="view" role="tab" type="button" id="t-fan" data-view="fan" aria-controls="p-fan">Fan</button>
+      <button class="view" role="tab" type="button" id="t-ltr" data-view="left-to-right" aria-controls="p-left-to-right">Left to right</button>
+      <button class="view" role="tab" type="button" id="t-fam" data-view="families" aria-controls="p-families">All families</button>
+    </div>
   </div>
 </header>
 
-<section id="fan-chart">
+<section class="panel" id="p-fan" role="tabpanel" aria-labelledby="t-fan">
   <div class="wrap fan">
-    <h2>The family fan</h2>
     <p class="sub">The kids at the center, one generation per ring. Tap anyone to see who they were and trace the line down. Dashed spaces are parents with no name on file yet. Rachel's side is from Ancestry and unverified.</p>
     <div class="fan-tools">
       <button class="tab" type="button" data-v="kids" aria-pressed="true">Whole family</button>
-      <button class="tab" type="button" data-v="eddy" aria-pressed="false">From Eddy</button>
-      <button class="tab" type="button" data-v="rachel" aria-pressed="false">From Rachel</button>
+      <button class="tab" type="button" data-v="eddy" aria-pressed="false">Eddy</button>
+      <button class="tab" type="button" data-v="rachel" aria-pressed="false">Rachel</button>
       <button class="tab" type="button" id="fan-zoom" aria-pressed="false">Zoom in</button>
     </div>
     <div id="fan-box"></div>
@@ -167,10 +188,9 @@ footer { padding: 28px 0 48px; font-family: var(--sans); font-size: 12.5px; colo
   </div>
 </section>
 
-<section>
+<section class="panel" id="p-left-to-right" role="tabpanel" aria-labelledby="t-ltr" hidden>
   <div class="wrap">
-    <h2>Direct ancestors</h2>
-    <p class="sub">Read left to right, from the kids back through each parent. Dashed boxes are family tradition or not yet known. Scroll sideways on a phone.</p>
+    <p class="sub">The kids' direct ancestors, from the kids back through each parent. Dashed boxes are family tradition or not yet known. Scroll sideways on a phone.</p>
     <div class="legend">
       <span style="--c:var(--badrina)">Badrina</span>
       <span style="--c:var(--robles)">Robles</span>
@@ -182,16 +202,14 @@ footer { padding: 28px 0 48px; font-family: var(--sans); font-size: 12.5px; colo
   </div>
 </section>
 
-<section>
+<section class="panel" id="p-families" role="tabpanel" aria-labelledby="t-fam" hidden>
   <div class="wrap">
-    <h2>The clans</h2>
-    <p class="sub">Every descendant the family records name, from each clan's founding couple down. The kids' direct line is highlighted. Click ▸ to open a family; search finds anyone across every tab. In “Rachel's ancestors,” each person opens to show their parents.</p>
+    <p class="sub">Every descendant the family records name, from each clan's founding couple down. The kids' direct line is highlighted. Tap ▸ to open a family. In “Rachel's ancestors,” each person opens to show their parents.</p>
     <div class="tabs" role="tablist" id="tabs"></div>
     <div class="tools">
-      <input type="search" id="q" placeholder="Search a name, e.g. Lola Pet, Bacquias, Ganaba" aria-label="Search names" />
       <button class="btn" type="button" id="expand">Expand all</button>
       <button class="btn" type="button" id="collapse">Collapse</button>
-      <span class="hits" id="hits"></span>
+      <button class="btn" type="button" id="copy">Copy link to this family</button>
     </div>
     <p class="branch-meta" id="meta"></p>
     <ul class="tree" id="tree"></ul>
@@ -199,6 +217,7 @@ footer { padding: 28px 0 48px; font-family: var(--sans); font-size: 12.5px; colo
 </section>
 
 <section>
+  <div class="wrap"><div class="stats" id="stats" style="margin:0 0 24px"></div></div>
   <div class="wrap notes">
     <div>
       <h3>How far back it goes</h3>
@@ -301,7 +320,7 @@ function pedNode(n, cls) {
 let active = BR[0].id;
 const tabs = document.getElementById('tabs');
 tabs.innerHTML = BR.map(b => `<button class="tab" role="tab" data-id="${b.id}" aria-selected="${b.id === active}">${esc(b.name)}<span class="ct">${b.count}</span></button>`).join('');
-tabs.addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t) return; active = t.dataset.id; renderTree(); });
+tabs.addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t) return; picked = true; go(t.dataset.id); });
 
 let UP = false;
 function liHTML(n, gen) {
@@ -342,23 +361,60 @@ function applySearch() {
   const term = q.value.trim().toLowerCase();
   highlight(tree, term);
   tree.querySelectorAll('li').forEach(li => li.classList.remove('dim'));
-  if (!term) { hits.textContent = ''; return; }
+  hits.textContent = '';
+  document.getElementById('p-families').classList.toggle('searching', !!term);
+  if (!term) return;
   // count matches across all clans
   const counts = BR.map(b => { let c = 0; const walk = n => { if ((n.p + ' ' + n.sp + ' ' + n.note).toLowerCase().includes(term)) c++; n.kids.forEach(walk); }; b.roots.forEach(walk); return [b, c]; });
   const here = [...tree.querySelectorAll('li')].filter(li => li.dataset.s.includes(term));
   tree.querySelectorAll('li').forEach(li => li.classList.add('dim'));
   here.forEach(li => {
-    li.classList.remove('dim');
+    li.classList.remove('dim'); li.querySelectorAll('li').forEach(x => x.classList.remove('dim'));
     let p = li.parentElement.closest('li');
     while (p) { setOpen(p, true); p.classList.remove('dim'); p = p.parentElement.closest('li'); }
   });
-  const others = counts.filter(([b, c]) => b.id !== active && c > 0).map(([b, c]) => `${b.name} ${c}`).join(', ');
-  hits.textContent = `${here.length} here` + (others ? ` · also in ${others}` : '');
-  if (here[0]) here[0].scrollIntoView({ block: 'nearest' });
+  hits.append(here.length ? `${here.length} in ${BR.find(b => b.id === active).name}` : 'No one by that name');
+  counts.filter(([b, c]) => b.id !== active && c > 0).forEach(([b, c]) => {
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = `${b.name} ${c}`; x.onclick = () => { picked = true; go(b.id); }; hits.append(x);
+  });
 }
-let tmr; q.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(applySearch, 120); });
-renderTree();
+/* Typing a name opens All families on the family with the most matches, unless the reader has picked one that has some */
+let picked = false;
+function search() {
+  const term = q.value.trim().toLowerCase();
+  if (!term) { picked = false; return applySearch(); }
+  const n = b => { let c = 0; const w = x => { if ((x.p + ' ' + x.sp + ' ' + x.note).toLowerCase().includes(term)) c++; x.kids.forEach(w); }; b.roots.forEach(w); return c; };
+  if (!picked || !n(BR.find(b => b.id === active))) { const best = BR.map(b => [n(b), b.id]).sort((a, b) => b[0] - a[0])[0]; if (best[0]) active = best[1]; }
+  setView('families'); renderTree();
+  try { history.replaceState(null, '', '#' + active); } catch (e) {}
+}
+let tmr; q.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(search, 180); });
 
+/* ---------- views: each tab and each family has its own link ---------- */
+const VIEWS = ['fan', 'left-to-right', 'families'];
+const viewTabs = [...document.querySelectorAll('.view')];
+function setView(v) {
+  VIEWS.forEach(x => { document.getElementById('p-' + x).hidden = x !== v; });
+  viewTabs.forEach(t => { const on = t.dataset.view === v; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+  if (v === 'fan') document.dispatchEvent(new Event('fan-shown'));
+}
+function route() {
+  const h = location.hash.slice(1);
+  if (BR.some(b => b.id === h)) { active = h; setView('families'); } else setView(VIEWS.includes(h) ? h : 'fan');
+  renderTree();
+}
+function go(h) { if (location.hash === '#' + h) route(); else location.hash = h; }
+viewTabs.forEach((t, i) => {
+  t.addEventListener('click', () => go(t.dataset.view === 'families' ? active : t.dataset.view));
+  t.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { const n = viewTabs[(i + d + 3) % 3]; n.focus(); n.click(); } });
+});
+window.addEventListener('hashchange', route);
+const copy = document.getElementById('copy');
+copy.addEventListener('click', async () => {
+  const url = location.href.split('#')[0] + '#' + active;
+  try { await navigator.clipboard.writeText(url); copy.textContent = 'Link copied'; } catch (e) { copy.textContent = url; }
+  setTimeout(() => { copy.textContent = 'Copy link to this family'; }, 2500);
+});
 /* ---------- fan chart ---------- */
 (() => {
 const T={"father": {"n": "Eddy Robles Badrina Jr.", "d": "b. 1976", "c": "badrina", "f": {"n": "Eddy Robles Badrina Sr.", "d": "b. 1947, Himamaylan", "t": "Twin of Edna", "c": "badrina", "f": {"n": "Leopoldo Vallejera Badrina", "d": "Nov 15, 1913 to Jun 25, 1954", "t": "Town vet and preacher", "c": "badrina", "f": {"n": "Isidro Badrina", "c": "badrina", "f": {"n": "Gaspar Badrina", "t": "Per Tito Jerry's chart", "c": "badrina"}, "m": {"n": "Simiona Bustamante", "t": "Probably Simeona", "c": "badrina"}}, "m": {"n": "Avelina Vallejera", "c": "badrina"}}, "m": {"n": "Mary Robles", "d": "Feb 21, 1918 to Oct 1, 2003", "t": "\"Nanay.\" Teacher, Filamer", "c": "robles", "f": {"n": "Juan Garcia Robles", "t": "Wedding of Leopoldo and Mary held at his house", "c": "robles", "f": {"n": "Felix Robles", "d": "Eldest of 5", "c": "robles", "f": {"n": "Jose Robles \"Jose Cano\"", "d": "Settled Himamaylan", "t": "Mestizo; held land to Bacquias", "c": "robles", "f": {"n": "A Spaniard", "d": "18th century, per tradition", "t": "Father of 12 sons", "c": "robles", "trad": true}, "m": {"n": "A Filipina from southern Luzon", "d": "per tradition", "c": "robles", "trad": true}}, "m": {"n": "Maria Villavecer", "d": "of Himamaylan", "c": "robles"}}, "m": {"n": "Victoria Garcia", "c": "robles"}}, "m": {"n": "Fortunata Lachica", "c": "robles", "f": {"n": "Paulino Lachica", "c": "robles"}}}}, "m": {"n": "Noemi Luz Parreño", "d": "b. 1945, Iloilo City", "t": "\"Wewing.\" Nurse", "c": "parreno", "f": {"n": "Guillermo Parreño", "d": "b. June 25; killed 1950", "t": "\"Papang.\" Guerrilla captain", "c": "parreno", "f": {"n": "Jose Timoteo Parreño", "c": "parreno"}, "m": {"n": "Maria \"Lola Mary\" Parreño", "d": "Lived to 98", "t": "Chinese ancestry (Yangco) on one side", "c": "parreno", "f": {"n": "Fernando Parreño", "c": "parreno"}, "m": {"n": "Manuela", "c": "parreno"}}}, "m": {"n": "Viola \"Lola Vol\" Espinosa", "d": "Jan 15, 1923 to Jul 29, 2023", "t": "\"Mamang.\" Teacher", "c": "espinosa", "f": {"n": "Felino Espinosa", "t": "Municipal treasurer", "c": "espinosa"}, "m": {"n": "Socorro Somosierra", "t": "The strict Spanish grandmother", "c": "espinosa", "f": {"n": "Capitan Juan Somosierra", "d": "1851 to 1916", "t": "First Municipal President, Santa Barbara", "c": "espinosa", "f": {"n": "Paulo Somosierra", "d": "of Santa Barbara", "c": "espinosa"}, "m": {"n": "Maria Sombanon", "d": "of Santa Barbara", "c": "espinosa"}}, "m": {"n": "Petra Sonza", "d": "1855 to 1936", "c": "espinosa"}}}}}, "mother": {"n": "Rachel Elizabeth Hammond", "d": "b. 1977", "t": "", "f": {"n": "Daniel Dobbs Hammond", "d": "b. 1952", "t": "", "f": {"n": "William McDonald Hammond", "d": "b. 1927", "t": "", "f": {"n": "Donald Hunter Hammond", "d": "1893 to 1956", "t": "Born Rome, Floyd, Georgia; died Atlanta, DeKalb, Georgia", "f": {"n": "William Cicero Hammond", "d": "1861 to 1932", "t": "Died Rome, Floyd, Georgia", "f": {"n": "Hiram Hammond", "d": "1828 to 1896", "t": "Born Hall County, Georgia; died Floyd County, Georgia", "f": {"n": "William C. (Buck) Hammond Jr", "d": "1806 to 1885", "t": "Born Hall County, Ga.; died Hall County, Georgia, USA", "c": "hammond"}, "m": {"n": "Milly Whitworth", "d": "1810 to 1870", "t": "Born Madison, Georgia, United States; died Hall, Georgia, United States", "c": "hammond"}, "c": "hammond"}, "m": {"n": "Emily Thomas", "d": "1826 to 1911", "t": "Born Forsyth Co., Georgia; died Floyd County, Georgia", "f": {"n": "Ezekiel Thomas", "d": "b. 1798", "t": "", "c": "hammond"}, "m": {"n": "Sarah (Sally) Montgomery", "d": "b. 1804", "t": "", "c": "hammond"}, "c": "hammond"}, "c": "hammond"}, "m": {"n": "Effie Richards", "d": "1864 to 1932", "t": "Died Rome, Floyd, Georgia", "f": {"n": "Hiram H. Richards", "d": "1829 to 1919", "t": "", "f": {"n": "John R. Richards", "d": "b. 1806", "t": "", "c": "hammond"}, "m": {"n": "Elizabeth Castleberry", "d": "", "t": "", "c": "hammond"}, "c": "hammond"}, "m": {"n": "Henrietta Waldrup", "d": "1827 to 1896", "t": "", "c": "hammond"}, "c": "hammond"}, "c": "hammond"}, "m": {"n": "Susan Elizabeth Simms", "d": "1897 to 1982", "t": "Born Rome, Floyd, Georgia; died Decatur, DeKalb, Georgia", "f": {"n": "William Sheldon Simms", "d": "1872 to 1927", "t": "Born Cave Spring, Georgia", "f": {"n": "Robert Brittain Simms", "d": "", "t": "", "c": "hammond"}, "m": {"n": "Tallulah Sheldon", "d": "", "t": "", "c": "hammond"}, "c": "hammond"}, "m": {"n": "Fannie McDonald Bryant", "d": "1877 to 1944", "t": "Born Valdosta, Georgia; died Rome, Georgia", "f": {"n": "Theodore F. E. Bryant", "d": "1828 to 1874", "t": "", "c": "hammond"}, "m": {"n": "Susan F. Phinazy", "d": "1835 to 1904", "t": "", "c": "hammond"}, "c": "hammond"}, "c": "hammond"}, "c": "hammond"}, "m": {"n": "Volina Jeannine Sorrells", "d": "b. 1930", "t": "", "f": {"n": "Ernest Dee Sorrells", "d": "1900 to 1972", "t": "Born Atlanta, Fulton, Georgia; died Winter Park, Orange, Florida", "f": {"n": "Homer Dee Sorrells", "d": "1876 to 1949", "t": "Born Hiram, Georgia; died Atlanta, DeKalb, Georgia", "f": {"n": "William Bennett Sorrells", "d": "1855 to 1946", "t": "Born Cobb Co., Ga.; died Hiram, Ga.", "f": {"n": "Russell Beasley Sorrells", "d": "1814 to 1907", "t": "Born Madison Co., Ga.; died Cobb Co., Ga.", "c": "sorrells"}, "m": {"n": "Rosannah C. Lindley", "d": "1817 to 1906", "t": "", "c": "sorrells"}, "c": "sorrells"}, "m": {"n": "Martha Angeline Rakestraw", "d": "1856 to 1896", "t": "Died Hiram, Ga.", "f": {"n": "John W. Rakestraw", "d": "1827 to 1904", "t": "Born Georgia", "c": "sorrells"}, "m": {"n": "Sarah Elizabeth Baggett", "d": "1830 to 1883", "t": "Born Walton Co., Georgia; died Cobb Co., Ga.", "c": "sorrells"}, "c": "sorrells"}, "c": "sorrells"}, "m": {"n": "Mina (Miney) Elizabeth Hallman", "d": "1878 to 1953", "t": "Born Carroll County Georgia; died Atlanta, DeKalb, Georgia", "f": {"n": "William Henry Hallman", "d": "1837 to 1908", "t": "Died Villa Rica, Georgia", "f": {"n": "Christian \"Buck\" Hallman", "d": "b. 1802", "t": "Born Lexington, South Carolina", "c": "sorrells"}, "m": {"n": "Rebecca Taylor", "d": "b. 1807", "t": "", "c": "sorrells"}, "c": "sorrells"}, "m": {"n": "Amanda C. Hildebrand", "d": "1844 to 1930", "t": "Died Villa Rica, Georgia", "f": {"n": "John Hildebrand", "d": "1798 to 1866", "t": "Born Burke County, NC; died Carroll County, Ga.", "c": "sorrells"}, "m": {"n": "Annie VanHorne", "d": "1812 to 1877", "t": "Born North Carolina; died Carroll Co., Georgia", "c": "sorrells"}, "c": "sorrells"}, "c": "sorrells"}, "c": "sorrells"}, "m": {"n": "Della (Lala) Elmina Dobbs", "d": "1903 to 1991", "t": "Born Thibodaux, Louisiana; died Winter Park, Orange, Florida", "f": {"n": "Joseph Eugene Dobbs", "d": "1872 to 1942", "t": "Born Emerson, Bartow, Georgia; died Forsythe, Georgia", "f": {"n": "John Newton Dobbs", "d": "1835 to 1895", "t": "Born Decatur, DeKalb, Georgia; died Cartersville, Bartow, Georgia", "f": {"n": "John Dobbs", "d": "", "t": "", "c": "sorrells"}, "m": {"n": "Jane Haynes", "d": "", "t": "", "c": "sorrells"}, "c": "sorrells"}, "m": {"n": "Minerva Elmina Ouzts", "d": "1835 to 1893", "t": "Born 96, South Carolina; died Cartersville, Bartow, Georgia", "c": "sorrells"}, "c": "sorrells"}, "m": {"n": "Daisy Anna Frost", "d": "1880 to 1931", "t": "Born Thibodaux, Louisiana; died Atlanta, Fulton, Georgia", "f": {"n": "Richard Agustus Frost", "d": "1845 to 1925", "t": "Born Thibodaux, Louisiana", "f": {"n": "James A. Frost", "d": "", "t": "", "c": "sorrells"}, "m": {"n": "Mary Ragan", "d": "", "t": "", "c": "sorrells"}, "c": "sorrells"}, "m": {"n": "Mary Ann Dart", "d": "", "t": "", "f": {"n": "James A. Dart", "d": "", "t": "", "c": "sorrells"}, "m": {"n": "Laura Higgonbotham", "d": "", "t": "", "c": "sorrells"}, "c": "sorrells"}, "c": "sorrells"}, "c": "sorrells"}, "c": "sorrells"}, "c": "hammond"}, "m": {"n": "Laura Lee Sanderson", "d": "b. 1951", "t": "", "f": {"n": "Henry Robert Sanderson", "d": "1922 to 1995", "t": "", "f": {"n": "Henry Robert Sanderson Sr.", "d": "1898 to 1968", "t": "", "c": "sanderson"}, "m": {"n": "Nellie Otillion Jackson", "d": "1903 to 1972", "t": "", "c": "sanderson"}, "c": "sanderson"}, "m": {"n": "Lois Anne Longwith", "d": "1925 to 1996", "t": "Born Okmulgee, Oklahoma", "f": {"n": "Ruben Vaugh Longwith", "d": "1890 to 1960", "t": "", "c": "longwith"}, "m": {"n": "Margaret Taylor", "d": "1900 to 1970", "t": "", "c": "longwith"}, "c": "longwith"}, "c": "sanderson"}, "c": "hammond"}};
@@ -385,20 +441,23 @@ function draw(){
   go(rt.f,1,0,'');go(rt.m,1,1,'');
   const c=rt.kids?['Rory','Cole','Sophie']:split(rt.n,2);
   o+=c.map((t,i)=>`<text x="${C}" y="${C+(i-(c.length-1)/2)*38+11}" font-size="${rt.kids?36:27}" font-weight="500" text-anchor="middle" data-max="280">${E(t)}</text>`).join('');
-  $('fan-box').innerHTML=`<svg id="fan" viewBox="0 0 2000 1510" role="group" aria-label="Fan chart of ancestors">${o}</svg>`;fit();idle();
+  $('fan-box').innerHTML=`<svg id="fan-svg" viewBox="0 0 2000 1510" role="group" aria-label="Fan chart of ancestors">${o}</svg>`;fit();idle();
 }
-function fit(){document.querySelectorAll('#fan text[data-max]').forEach(t=>{const l=t.getComputedTextLength(),m=+t.dataset.max;if(l>m)t.setAttribute('font-size',(t.getAttribute('font-size')*m/l).toFixed(1))})}
-function idle(){$('fan').classList.remove('sel');document.querySelectorAll('#fan .on').forEach(e=>e.classList.remove('on'));$('fan-who').innerHTML='<p class="soft">Tap anyone to see who they were and how the line runs down to the center.</p>'}
+function fit(){document.querySelectorAll('#fan-svg text[data-max]').forEach(t=>{const l=t.getComputedTextLength(),m=+t.dataset.max;if(l>m)t.setAttribute('font-size',(t.getAttribute('font-size')*m/l).toFixed(1))})}
+function idle(){$('fan-svg').classList.remove('sel');document.querySelectorAll('#fan-svg .on').forEach(e=>e.classList.remove('on'));$('fan-who').innerHTML='<p class="soft">Tap anyone to see who they were and how the line runs down to the center.</p>'}
 const rel=(g,m)=>{const b=m?'mother':'father';return g==1?b:g==2?'grand'+b:g==3?'great-grand'+b:(g-2)+'x-great-grand'+b};
-function pick(k){const p=P[k];if(!p)return;idle();$('fan').classList.add('sel');const ln=[];for(let q=k;q;q=P[q].from){$(q).classList.add('on');ln.push(P[q].n)}
+function pick(k){const p=P[k];if(!p)return;idle();$('fan-svg').classList.add('sel');const ln=[];for(let q=k;q;q=P[q].from){$(q).classList.add('on');ln.push(P[q].n)}
   const rt=root(),to=rt.kids?'The kids’ ':rt.n.split(' ')[0]+'’s ';
   $('fan-who').innerHTML=`<h3>${E(p.n)}</h3><p>${to+rel(p.g,p.i%2)}${p.d?'. '+E(p.d):''}</p>${p.t?`<p>${E(p.t)}</p>`:''}<p class="soft">Line: ${ln.concat(rt.n).map(E).join(' → ')}</p>`}
 $('fan-box').addEventListener('click',e=>{const g=e.target.closest('g.p');g&&!(g.classList.contains('on')&&$('fan-who').querySelector('h3')?.textContent==P[g.id].n)?pick(g.id):idle()});
 $('fan-box').addEventListener('keydown',e=>{const g=e.target.closest('g.p');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(g.id)}});
 document.querySelectorAll('.fan-tools [data-v]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;document.querySelectorAll('.fan-tools [data-v]').forEach(x=>x.setAttribute('aria-pressed',x==b));draw()}));
 $('fan-zoom').addEventListener('click',()=>{const b=$('fan-box'),z=b.classList.toggle('big');$('fan-zoom').setAttribute('aria-pressed',z);$('fan-zoom').textContent=z?'Zoom out':'Zoom in';b.scrollLeft=z?(b.scrollWidth-b.clientWidth)/2:0});
-draw();document.fonts?.ready.then(()=>{const s=$('fan').classList.contains('sel');if(!s)draw()});
+let drawn=false,ready=false;const shown=()=>!$('p-fan').hidden;
+document.addEventListener('fan-shown',()=>{if(!drawn){draw();drawn=ready}});
+document.fonts?.ready.then(()=>{ready=true;if(shown()&&!$('fan-svg')?.classList.contains('sel')){draw();drawn=true}});
 })();
+route();
 </script>
 </body>
 </html>
