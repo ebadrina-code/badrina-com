@@ -81,6 +81,7 @@ header.top { padding: 32px 0 0; border-bottom: 0; }
 #fan-box g.uv path.w { fill-opacity: .55; }
 #fan-box g.bad path.w { fill: var(--paper-2); stroke: var(--ink-mute); stroke-width: 1.2; stroke-dasharray: 5 5; }
 #fan-box g.bad text { fill: var(--ink-soft); font-style: italic; }
+#fan-box g.ln{cursor:pointer;outline:none} #fan-box .ln .dots{fill:none;stroke:var(--ink-soft);stroke-width:4;stroke-linecap:round;stroke-dasharray:.1 11} #fan-box .ln .hit{fill:transparent} #fan-box .ln .ic{fill:var(--card);stroke:var(--ink-soft);stroke-width:2.5} #fan-box .ln .gl{fill:none;stroke:var(--ink-soft);stroke-width:2.4;stroke-linecap:round} #fan-box .ln text{fill:var(--ink-soft);font-style:italic} #fan-box .ln:hover .ic,#fan-box .ln:focus-visible .ic{stroke:var(--ink);stroke-width:5}
 #fan-box path.more { fill: var(--ink); }
 #fan-who .flag { color: var(--accent); font-weight: 500; }
 #fan-box g.p:focus-visible path.w { stroke: var(--ink); stroke-width: 4; }
@@ -215,7 +216,7 @@ footer { padding: 28px 0 48px; font-family: var(--sans); font-size: 12.5px; colo
 
 <section class="panel" id="p-fan" role="tabpanel" aria-labelledby="t-fan">
   <div class="wrap fan">
-    <p class="sub">The kids at the center, one generation per ring. Tap anyone to see who they were and trace the line down. Dashed spaces are parents with no name on file yet. Pale wedges are adoptive parents. Most of Rachel's side comes from shared online trees and hasn't been checked against original records. Where the outer edge has a dark rim, the line keeps going: tap the name, then “See further back.” Faded colors are unverified lines, and gray is a line that has been disproven.</p>
+    <p class="sub">The kids at the center, one generation per ring. Tap anyone to see who they were and trace the line down. Dashed spaces are parents with no name on file yet. Pale wedges are adoptive parents. Most of Rachel's side comes from shared online trees and hasn't been checked against original records. Where the outer edge has a dark rim, the line keeps going: tap the name, then “See further back.” The two small icons outside the fan open older side lines, the Ouztses and the Hadleys. Faded colors are unverified lines, and gray is a line that has been disproven.</p>
     <div class="fan-tools">
       <button class="tab" type="button" data-v="kids" aria-pressed="true">Whole family</button>
       <button class="tab" type="button" data-v="eddy" aria-pressed="false">Eddy</button>
@@ -537,6 +538,8 @@ const yr=d=>{const y=d.match(/\d{3,4}/g)||[];return /about/.test(d)?d.replace(/a
 let view='kids',P={},id=0;const trail=[];
 // link everyone to the child they lead down to, and count how far back their own line goes
 const ALL=[];const link=(n,up,dep,mo)=>{if(!n)return 0;n.up=up;n.dep=dep;n.mo=mo;ALL.push(n);n.far=Math.max(n.f?1+link(n.f,n,dep+1,0):0,n.m?1+link(n.m,n,dep+1,1):0);return n.far};link(T.father,null,0,0);link(T.mother,null,0,1);
+// side lines: a small icon outside the fan, tied by a dotted line to the outermost person on the chart who leads to it
+const LINES=[{t:'Ouzts line',to:'Johann Dietrich Utz',open:'Minerva Elmina Ouzts'},{t:'Hadley line',to:'Simon I Hadley',open:'Ruth Hadley'}];
 const TONE=['sorrells','hammond','sanderson','longwith'];
 const root=()=>view=='kids'?{n:'Rory, Cole and Sophie',kids:1,f:T.father,m:T.mother}:view=='eddy'?T.father:view=='rachel'?T.mother:view;const mid=()=>typeof view=='object';
 function draw(){
@@ -552,9 +555,17 @@ function draw(){
     o+=`<g class="p${n.ad?' ad':''}${n.bad?' bad':n.uv?' uv':''}" id="${k}" tabindex="0" role="button" aria-label="${E(n.n)}"><path class="w" d="${wedge(R[g],R[g+1],a,b)}" fill="var(--f-${col})"/>${more?`<path class="more" d="${wedge(R[g+1]-7,R[g+1]+4,a+.25,b-.25)}"/>`:''}${lab(g,a,b,split(n.n,g<3?1:2),yr(n.d||''))}</g>`;
     if(g<D&&!n.trad){go(n.f,g+1,i*2,k);go(n.m,g+1,i*2+1,k)}};
   go(rt.f,1,0,'');go(rt.m,1,1,'');
+  let top=0;
+  if(!mid())LINES.forEach((l,j)=>{
+    let q=ALL.find(n=>n.n==l.to),k;while(q&&!(k=Object.keys(P).find(x=>P[x].node==q)))q=q.up;if(!q)return;
+    // sized to stay readable and tappable when the chart is shrunk to a phone
+    const px=2000/Math.max($('fan-box').clientWidth||1100,320),r=Math.max(26,13*px),fs=Math.max(22,11.5*px),ang=A0+(P[k].i+.5)*SP/2**P[k].g,d=1050+r,
+      [x,y]=pt(d,ang).split(' ').map(Number),half=fs*l.t.length*.26,tx=Math.min(Math.max(x,half+4),1996-half);
+    top=Math.min(top,y-r-fs*1.7);
+    o+=`<g class="ln" data-l="${j}" tabindex="0" role="button" aria-label="Open the ${l.t}, through ${E(q.n)}"><path class="dots" d="M${pt(R[P[k].g+1],ang)}L${pt(d-r,ang)}"/><circle class="hit" cx="${x}" cy="${y}" r="${r*1.7}"/><circle class="ic" cx="${x}" cy="${y}" r="${r}"/><path class="gl" transform="translate(${x} ${y}) scale(${r/20})" d="M0 11V2M0 2L-8-6M0 2L8-6M0 2V-9"/><text x="${tx}" y="${y-r-fs*.5}" font-size="${fs}" text-anchor="middle">${l.t}</text></g>`});
   const c=rt.kids?['Rory','Cole','Sophie']:split(rt.n,2);
   o+=c.map((t,i)=>`<text x="${C}" y="${C+(i-(c.length-1)/2)*38+11}" font-size="${rt.kids?36:27}" font-weight="500" text-anchor="middle" data-max="280">${E(t)}</text>`).join('');
-  $('fan-box').innerHTML=`<svg id="fan-svg" viewBox="0 0 2000 1510" role="group" aria-label="Fan chart of ancestors">${o}</svg>`;fit();idle();$('fan-back').hidden=!trail.length;
+  $('fan-box').innerHTML=`<svg id="fan-svg" viewBox="0 ${top.toFixed(0)} 2000 ${(1510-top).toFixed(0)}" role="group" aria-label="Fan chart of ancestors">${o}</svg>`;fit();idle();$('fan-back').hidden=!trail.length;
 }
 function fit(){document.querySelectorAll('#fan-svg text[data-max]').forEach(t=>{const l=t.getComputedTextLength(),m=+t.dataset.max;if(l>m)t.setAttribute('font-size',(t.getAttribute('font-size')*m/l).toFixed(1))})}
 function idle(){$('fan-svg').classList.remove('sel');document.querySelectorAll('#fan-svg .on').forEach(e=>e.classList.remove('on'));$('fan-who').innerHTML='<p class="soft">Tap anyone to see who they were and how the line runs down to the center.</p>'}
@@ -563,8 +574,9 @@ const rel=(g,m)=>{const b=m?'mother':'father';return g==1?b:g==2?'grand'+b:g==3?
 function pick(k){const p=P[k];if(!p)return;idle();$('fan-svg').classList.add('sel');const ln=[];for(let q=k;q;q=P[q].from){$(q).classList.add('on');ln.push(P[q].n)}
   for(let u=mid()&&view.up;u;u=u.up)ln.push(u.n);const rt=root(),to=rt.kids?'The kids’ ':mid()?'Rachel’s ':rt.n.split(' ')[0]+'’s ';if(mid())ln.splice(ln.length-view.dep,0,view.n);else ln.push(rt.n);
   $('fan-who').innerHTML=`<h3>${E(p.n)}</h3><p>${to+rel(mid()?p.dep:p.g,p.i%2)}${p.ad?' by adoption':''}${p.d?'. '+E(p.d):''}</p>${p.bad?'<p class="flag">Disproven line. Real people, mostly, but not shown to be Rachel’s ancestors.</p>':p.uv?'<p class="flag">Unverified. Copied from the shared FamilySearch tree; no record checked.</p>':''}${p.s||p.t?`<p>${E(p.s||p.t)}</p>`:''}<p class="soft">Line: ${ln.map(E).join(' → ')}</p>${(d=>d.length?`<div class="docs">${d.map(x=>docLinks(x,'name')).join('')}</div>`:'')(docsFor(p.n+(p.d?` (${p.d})`:'')))}${p.g+p.far>D?`<p><button class="tab" type="button" id="fan-far">See further back from here</button></p>`:''}`;const fb=$('fan-far');if(fb)fb.onclick=()=>{see(p.node,1);$('fan-box').scrollIntoView({block:'nearest'})}}
-$('fan-box').addEventListener('click',e=>{const g=e.target.closest('g.p');g&&!(g.classList.contains('on')&&$('fan-who').querySelector('h3')?.textContent==P[g.id].n)?pick(g.id):idle()});
-$('fan-box').addEventListener('keydown',e=>{const g=e.target.closest('g.p');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(g.id)}});
+const side=e=>{const g=e.target.closest('g.ln');if(g)see(ALL.find(n=>n.n==LINES[g.dataset.l].open),1);return g};
+$('fan-box').addEventListener('click',e=>{if(side(e))return;const g=e.target.closest('g.p');g&&!(g.classList.contains('on')&&$('fan-who').querySelector('h3')?.textContent==P[g.id].n)?pick(g.id):idle()});
+$('fan-box').addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.closest('g.ln')){e.preventDefault();side(e);return}const g=e.target.closest('g.p');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(g.id)}});
 document.querySelectorAll('.fan-tools [data-v]').forEach(b=>b.addEventListener('click',()=>{trail.length=0;see(b.dataset.v)}));
 $('fan-back').addEventListener('click',()=>see(trail.pop()));
 $('fan-zoom').addEventListener('click',()=>{const b=$('fan-box'),z=b.classList.toggle('big');$('fan-zoom').setAttribute('aria-pressed',z);$('fan-zoom').textContent=z?'Zoom out':'Zoom in';b.scrollLeft=z?(b.scrollWidth-b.clientWidth)/2:0});
