@@ -147,6 +147,20 @@ mark { background: #f3d77a; color: #2a2520; border-radius: 2px; padding: 0 1px; 
 li.disproven > .row .ppl > * { color: var(--ink-mute); font-style: italic; font-weight: 400; }
 li.dim, .searching .sub, .searching .tools, .searching .branch-meta { display: none; }
 
+/* ---------- Original documents ---------- */
+.docs { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+.docs a { display: block; width: 96px; color: var(--ink-soft); text-decoration: none; font-family: var(--sans); font-size: 12px; line-height: 1.3; }
+.docs img { display: block; width: 96px; height: 120px; object-fit: cover; border: 1px solid var(--rule); border-radius: 4px; margin-bottom: 5px; background: var(--paper-2); }
+.docs a:hover img, .docs a:focus-visible img { border-color: var(--accent); }
+.docs a:hover { color: var(--ink); }
+.docs a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ppl .docs { margin: 6px 0 8px; gap: 10px; }
+.ppl .docs a { width: 64px; font-size: 0; }
+.ppl .docs img { width: 64px; height: 80px; margin: 0; }
+.docset { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 22px 28px; }
+.docset h3 { font-family: var(--serif); font-size: 1.1rem; font-weight: 500; line-height: 1.25; margin: 0; }
+.docset .docs a { width: 72px; } .docset .docs img { width: 72px; height: 90px; }
+
 /* ---------- Notes ---------- */
 .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px 32px; font-family: var(--sans); font-size: 14px; color: var(--ink-soft); }
 .notes h3 { font-family: var(--serif); font-size: 1.15rem; color: var(--ink); font-weight: 500; margin: 0 0 6px; }
@@ -215,6 +229,14 @@ footer { padding: 28px 0 48px; font-family: var(--sans); font-size: 12.5px; colo
     </div>
     <p class="branch-meta" id="meta"></p>
     <ul class="tree" id="tree"></ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Original documents</h2>
+    <p class="sub">Photos of the papers this tree is built from. Tap one to see it full size. The same photos appear beside the people they mention.</p>
+    <div class="docset" id="docset"></div>
   </div>
 </section>
 
@@ -325,6 +347,17 @@ function pedNode(n, cls) {
     `<div class="ped-parents" style="padding-left:26px">${pedNode(PED.father, 'root')}${pedNode(PED.mother, 'root')}</div>`;
 })();
 
+/* ---------- original documents ---------- */
+const DOCS = [{"t": "Tito Jerry's hand-drawn Badrina tree", "f": ["jerry-tree"], "w": ["Gaspar Badrina", "Simiona Bustamante", "Isidro Badrina", "Jeremias"]}, {"t": "Family Bible: Leopoldo and Mary's marriage, 1941", "f": ["bible-marriage"], "w": ["Leopoldo Vallejera Badrina", "Mary Robles", "Juan Garcia Robles", "Fortunata Lachica"]}, {"t": "Family Bible: Leopoldo's family tree", "f": ["bible-husband-tree"], "w": ["Leopoldo Vallejera Badrina", "Isidro Badrina", "Avelina Vallejera"]}, {"t": "Family Bible: Mary's family tree", "f": ["bible-wife-tree"], "w": ["Mary Robles", "Juan Garcia Robles", "Fortunata Lachica", "Paulino Lachica", "Felix Robles"]}, {"t": "Family Bible: deaths", "f": ["bible-deaths"], "w": ["Edna Badrina", "Leopoldo Vallejera Badrina"]}, {"t": "Robles reunion book, 1995", "f": ["robles-cover", "robles-history-1", "robles-history-2", "robles-tree", "robles-list"], "w": ["Jose Robles \"Jose Cano\"", "Maria Villavecer", "A Spaniard", "A Filipina from southern Luzon", "Felix Robles", "Victoria Garcia", "Mateo Robles", "Sr. Ma. Socorro Robles"]}, {"t": "Capitan Juan Somosierra's portrait", "f": ["somosierra-portrait"], "w": ["Capitan Juan Somosierra"]}, {"t": "Somosierra Sonza reunion booklet, 1990", "f": ["somosierra-cover", "somosierra-history-1", "somosierra-history-2", "somosierra-history-3"], "w": ["Capitan Juan Somosierra", "Petra Sonza", "Paulo Somosierra", "Maria Sombanon"]}, {"t": "Felino and Socorro's tree, from the 1990 booklet", "f": ["somosierra-espinosa-tree"], "w": ["Socorro Somosierra", "Felino Espinosa"]}, {"t": "Luz's account of the shelter, 1945", "f": ["luz-account"], "w": ["Luz Parreño", "Maria \"Lola Mary\" Parreño"]}, {"t": "The Times, Iloilo, October 4, 1951", "f": ["times-1951-p1", "times-1951-p2"], "w": ["Guillermo Parreño"]}];
+const DOCDIR = 'family-tree-docs/';
+const docLinks = (d, one) => (one ? d.f.slice(0, 1) : d.f).map((f, i) => {
+  const label = d.t + (!one && d.f.length > 1 ? `, page ${i + 1} of ${d.f.length}` : '');
+  return `<a href="${DOCDIR}${f}.jpg" target="_blank" rel="noopener" title="${esc(label)}"><img src="${DOCDIR}${f}-t.jpg" alt="${esc(label)}" loading="lazy" width="96" height="120">${one === 'name' ? esc(d.t) : ''}</a>`;
+}).join('');
+// documents that mention someone; dates after a name are ignored
+const docsFor = (...names) => DOCS.filter(d => d.w.some(w => names.some(n => n && n.startsWith(w))));
+document.getElementById('docset').innerHTML = DOCS.map(d => `<div><h3>${esc(d.t)}</h3><div class="docs">${docLinks(d)}</div></div>`).join('');
+
 /* ---------- branch tree ---------- */
 let active = BR[0].id;
 const tabs = document.getElementById('tabs');
@@ -332,12 +365,13 @@ tabs.innerHTML = BR.map(b => `<button class="tab" role="tab" data-id="${b.id}" a
 tabs.addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t) return; picked = true; go(t.dataset.id); });
 
 let UP = false;
+const treeDocs = n => { const d = UP ? [] : docsFor(n.p, n.sp); return d.length ? `<div class="docs">${d.map(x => docLinks(x, true)).join('')}</div>` : ''; };
 function liHTML(n, gen) {
   const has = n.kids.length > 0;
   const open = n.direct || gen < (UP ? 3 : 1);
   return `<li class="${n.direct ? 'direct' : ''} ${n.bad ? 'disproven' : ''} ${has && !open ? 'collapsed' : ''}" data-s="${esc((n.p + ' ' + n.sp + ' ' + n.note).toLowerCase())}">` +
     `<div class="row"><button class="tg ${has ? '' : 'leaf'}" type="button" aria-label="Toggle">${has ? (open ? '▾' : '▸') : ''}</button>` +
-    `<div class="ppl"><span class="p">${esc(n.p)}</span>${n.sp ? `<span class="sp">${esc(n.sp)}</span>` : ''}${has ? `<span class="gen">${UP ? 'parents' : n.kids.length + (n.kids.length === 1 ? ' child' : ' children')}</span>` : ''}${n.note ? `<span class="note">${esc(n.note)}</span>` : ''}</div></div>` +
+    `<div class="ppl"><span class="p">${esc(n.p)}</span>${n.sp ? `<span class="sp">${esc(n.sp)}</span>` : ''}${has ? `<span class="gen">${UP ? 'parents' : n.kids.length + (n.kids.length === 1 ? ' child' : ' children')}</span>` : ''}${n.note ? `<span class="note">${esc(n.note)}</span>` : ''}${treeDocs(n)}</div></div>` +
     (has ? `<ul>${n.kids.map(k => liHTML(k, gen + 1)).join('')}</ul>` : '') + `</li>`;
 }
 const tree = document.getElementById('tree');
@@ -457,7 +491,7 @@ function idle(){$('fan-svg').classList.remove('sel');document.querySelectorAll('
 const rel=(g,m)=>{const b=m?'mother':'father';return g==1?b:g==2?'grand'+b:g==3?'great-grand'+b:(g-2)+'x-great-grand'+b};
 function pick(k){const p=P[k];if(!p)return;idle();$('fan-svg').classList.add('sel');const ln=[];for(let q=k;q;q=P[q].from){$(q).classList.add('on');ln.push(P[q].n)}
   const rt=root(),to=rt.kids?'The kids’ ':rt.n.split(' ')[0]+'’s ';
-  $('fan-who').innerHTML=`<h3>${E(p.n)}</h3><p>${to+rel(p.g,p.i%2)}${p.ad?' by adoption':''}${p.d?'. '+E(p.d):''}</p>${p.s||p.t?`<p>${E(p.s||p.t)}</p>`:''}<p class="soft">Line: ${ln.concat(rt.n).map(E).join(' → ')}</p>`}
+  $('fan-who').innerHTML=`<h3>${E(p.n)}</h3><p>${to+rel(p.g,p.i%2)}${p.ad?' by adoption':''}${p.d?'. '+E(p.d):''}</p>${p.s||p.t?`<p>${E(p.s||p.t)}</p>`:''}<p class="soft">Line: ${ln.concat(rt.n).map(E).join(' → ')}</p>${(d=>d.length?`<div class="docs">${d.map(x=>docLinks(x,'name')).join('')}</div>`:'')(docsFor(p.n))}`}
 $('fan-box').addEventListener('click',e=>{const g=e.target.closest('g.p');g&&!(g.classList.contains('on')&&$('fan-who').querySelector('h3')?.textContent==P[g.id].n)?pick(g.id):idle()});
 $('fan-box').addEventListener('keydown',e=>{const g=e.target.closest('g.p');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(g.id)}});
 document.querySelectorAll('.fan-tools [data-v]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;document.querySelectorAll('.fan-tools [data-v]').forEach(x=>x.setAttribute('aria-pressed',x==b));draw()}));
